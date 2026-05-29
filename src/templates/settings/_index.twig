@@ -1,0 +1,92 @@
+{% extends '_layouts/cp' %}
+{% import '_includes/forms.twig' as forms %}
+
+{% set title = 'Agent Ready Settings' %}
+{% set selectedSubnavItem = 'settings' %}
+
+{% set panels = [
+  { id: 'discoverability', label: 'Discoverability'|t('agent-ready') },
+  { id: 'content',         label: 'Content'|t('agent-ready') },
+  { id: 'bot-access',      label: 'Bot Access'|t('agent-ready') },
+  { id: 'capabilities',    label: 'Capabilities'|t('agent-ready') },
+  { id: 'commerce',        label: 'Commerce'|t('agent-ready') },
+  { id: 'advanced',        label: 'Advanced'|t('agent-ready') },
+] %}
+
+{% block content %}
+  <style>
+    .ar-tabnav { display: flex; gap: 4px; border-bottom: 1px solid #cdd8e4; margin-bottom: 24px; flex-wrap: wrap; }
+    .ar-tabnav button {
+      appearance: none; background: none; border: none; cursor: pointer;
+      padding: 10px 14px; font-size: 14px; color: #596673;
+      border-bottom: 2px solid transparent; margin-bottom: -1px;
+    }
+    .ar-tabnav button:hover { color: #1f2933; }
+    .ar-tabnav button.sel { color: #1f2933; font-weight: 600; border-bottom-color: #1f6fff; }
+    .ar-settings-panel { display: none; }
+    .ar-settings-panel.sel { display: block; }
+  </style>
+
+  <div style="margin-bottom: 16px;">
+    <a href="{{ cpUrl('agent-ready') }}" class="btn">← {{ 'Back to Dashboard'|t('agent-ready') }}</a>
+  </div>
+
+  <form method="post" accept-charset="UTF-8" id="ar-settings-form">
+    {{ csrfInput() }}
+    {{ actionInput('agent-ready/settings/save') }}
+    <input type="hidden" name="tab" id="ar-active-tab" value="{{ currentTab }}">
+
+    <nav class="ar-tabnav" data-ar-tabnav>
+      {% for panel in panels %}
+        <button type="button"
+                data-ar-tab="{{ panel.id }}"
+                class="{{ panel.id == currentTab ? 'sel' : '' }}">{{ panel.label }}</button>
+      {% endfor %}
+    </nav>
+
+    {% for panel in panels %}
+      <div class="ar-settings-panel {{ panel.id == currentTab ? 'sel' : '' }}" data-ar-panel="{{ panel.id }}">
+        {% include 'agent-ready/settings/_' ~ panel.id with { settings: settings, sections: sections } only %}
+      </div>
+    {% endfor %}
+
+    <hr>
+    <div class="buttons">
+      <button type="submit" class="btn submit">{{ 'Save'|t('agent-ready') }}</button>
+    </div>
+  </form>
+
+  {% js %}
+    (function () {
+      var nav = document.querySelector('[data-ar-tabnav]');
+      var active = document.getElementById('ar-active-tab');
+      if (!nav) return;
+
+      function activate(id) {
+        nav.querySelectorAll('[data-ar-tab]').forEach(function (b) {
+          b.classList.toggle('sel', b.getAttribute('data-ar-tab') === id);
+        });
+        document.querySelectorAll('[data-ar-panel]').forEach(function (p) {
+          p.classList.toggle('sel', p.getAttribute('data-ar-panel') === id);
+        });
+        if (active) active.value = id;
+        if (history.replaceState) {
+          history.replaceState(null, '', '#' + id);
+        }
+      }
+
+      nav.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-ar-tab]');
+        if (!btn) return;
+        e.preventDefault();
+        activate(btn.getAttribute('data-ar-tab'));
+      });
+
+      // Honour a #hash deep-link (e.g. from the dashboard "Configure" links).
+      var hash = (window.location.hash || '').replace('#', '');
+      if (hash && document.querySelector('[data-ar-panel="' + hash + '"]')) {
+        activate(hash);
+      }
+    })();
+  {% endjs %}
+{% endblock %}

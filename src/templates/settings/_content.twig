@@ -1,0 +1,63 @@
+{% import '_includes/forms.twig' as forms %}
+
+<h2>{{ 'Content'|t('agent-ready') }}</h2>
+<p>{{ 'Expose your content in formats that AI agents understand.'|t('agent-ready') }}</p>
+
+{{ forms.lightswitchField({
+  label: 'Serve /llms.txt'|t('agent-ready'),
+  name: 'settings[llmsEnabled]',
+  on: settings.llmsEnabled
+}) }}
+
+{{ forms.lightswitchField({
+  label: 'Serve /llms-full.txt (full bodies)'|t('agent-ready'),
+  name: 'settings[llmsFullEnabled]',
+  on: settings.llmsFullEnabled,
+  instructions: 'Larger payload — every entry’s full Markdown body. Enable only if your site is small enough.'|t('agent-ready')
+}) }}
+
+{{ forms.textareaField({
+  label: 'llms.txt intro'|t('agent-ready'),
+  name: 'settings[llmsIntro]',
+  value: settings.llmsIntro,
+  rows: 3,
+  placeholder: 'Documentation and product information for the Acme Corp website.'|t('agent-ready')
+}) }}
+
+{{ forms.checkboxSelectField({
+  label: 'Include sections in llms.txt'|t('agent-ready'),
+  name: 'settings[llmsSections]',
+  values: settings.llmsSections,
+  options: sections|map(s => { label: s.name, value: s.handle }),
+  instructions: 'Leave all unchecked to include every section.'|t('agent-ready')
+}) }}
+
+{{ forms.textField({
+  label: 'Markdown body fields (comma-separated handles)'|t('agent-ready'),
+  name: 'settings[markdownFieldsCsv]',
+  value: settings.markdownFields|join(', '),
+  instructions: 'Field handles to convert to Markdown for llms-full.txt and .md responses.'|t('agent-ready')
+}) }}
+
+<hr>
+
+{{ forms.lightswitchField({
+  label: 'Accept: text/markdown negotiation'|t('agent-ready'),
+  name: 'settings[markdownNegotiationEnabled]',
+  on: settings.markdownNegotiationEnabled,
+  instructions: 'When agents send Accept: text/markdown, return the entry as Markdown instead of HTML.'|t('agent-ready')
+}) }}
+
+{{ forms.lightswitchField({
+  label: '.md URL fallback'|t('agent-ready'),
+  name: 'settings[markdownUrlFallbackEnabled]',
+  on: settings.markdownUrlFallbackEnabled,
+  instructions: 'Any entry URL with .md appended will serve the Markdown version.'|t('agent-ready')
+}) }}
+
+{{ forms.textField({
+  label: 'llms.txt cache TTL (seconds)'|t('agent-ready'),
+  name: 'settings[llmsCacheTtl]',
+  value: settings.llmsCacheTtl,
+  type: 'number'
+}) }}

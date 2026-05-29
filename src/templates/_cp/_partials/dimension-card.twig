@@ -1,0 +1,31 @@
+<div class="ar-card">
+  <div class="ar-card__header">
+    <h3>{{ dimension.label }}</h3>
+    <span class="ar-card__score">
+      {% if dimension.scored %}
+        {{ dimension.score }} / {{ dimension.max }} {{ 'pts'|t('agent-ready') }} ({{ dimension.percentage }}%)
+      {% else %}
+        {{ 'bonus'|t('agent-ready') }}
+      {% endif %}
+    </span>
+  </div>
+
+  {% for check in dimension.checks %}
+    <div class="ar-check" data-ar-check="{{ check.key }}">
+      <span class="ar-check__status ar-check__status--{{ check.status }}" aria-label="{{ check.status }}">
+        {{ check.status == 'ok' ? '✓' : (check.status == 'misconfigured' ? '!' : '·') }}
+      </span>
+      <span class="ar-check__label">{{ check.label }}</span>
+      <span class="ar-check__weight">{{ check.weight }} {{ 'pts'|t('agent-ready') }}</span>
+      <label class="ar-check__toggle">
+        <input type="checkbox" data-ar-toggle="{{ check.key }}" {{ check.enabled ? 'checked' : '' }}>
+      </label>
+      <span class="ar-check__actions">
+        {% if check.preview_path %}
+          <a href="{{ siteUrl(check.preview_path|trim('/')) }}" target="_blank" rel="noopener">{{ 'Preview'|t('agent-ready') }}</a>
+        {% endif %}
+        <a href="{{ cpUrl('agent-ready/settings/' ~ check.settings_tab) }}">{{ 'Configure'|t('agent-ready') }}</a>
+      </span>
+    </div>
+  {% endfor %}
+</div>

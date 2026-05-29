@@ -1,0 +1,125 @@
+{% import '_includes/forms.twig' as forms %}
+
+<h2>{{ 'Capabilities'|t('agent-ready') }}</h2>
+<p>{{ 'Advertise tools, APIs, and authentication for agents.'|t('agent-ready') }}</p>
+
+<h3>{{ 'API Catalog (RFC 9727)'|t('agent-ready') }}</h3>
+
+{{ forms.lightswitchField({
+  label: 'Serve /.well-known/api-catalog'|t('agent-ready'),
+  name: 'settings[apiCatalogEnabled]',
+  on: settings.apiCatalogEnabled
+}) }}
+
+<table class="data fullwidth">
+  <thead><tr><th>{{ 'Name'|t('agent-ready') }}</th><th>{{ 'URL'|t('agent-ready') }}</th><th>{{ 'Type'|t('agent-ready') }}</th></tr></thead>
+  <tbody>
+    {% for i in 0..4 %}
+      {% set entry = settings.apiCatalog[i] ?? { name: '', url: '', type: 'service-desc' } %}
+      <tr>
+        <td><input type="text" name="settings[apiCatalog][{{ i }}][name]" value="{{ entry.name }}" placeholder="OpenAPI" class="text fullwidth"></td>
+        <td><input type="url" name="settings[apiCatalog][{{ i }}][url]" value="{{ entry.url }}" placeholder="https://example.com/openapi.json" class="text fullwidth"></td>
+        <td>
+          <select name="settings[apiCatalog][{{ i }}][type]">
+            {% for t in ['service-desc', 'service-doc', 'status'] %}
+              <option value="{{ t }}" {{ entry.type == t ? 'selected' }}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<hr>
+
+<h3>{{ 'MCP Server Card'|t('agent-ready') }}</h3>
+
+{{ forms.lightswitchField({
+  label: 'Serve /.well-known/mcp/server-card.json'|t('agent-ready'),
+  name: 'settings[mcpEnabled]',
+  on: settings.mcpEnabled
+}) }}
+
+{{ forms.textField({ label: 'Server name'|t('agent-ready'), name: 'settings[mcpServerName]', value: settings.mcpServerName }) }}
+{{ forms.textareaField({ label: 'Description'|t('agent-ready'), name: 'settings[mcpServerDescription]', value: settings.mcpServerDescription, rows: 3 }) }}
+{{ forms.textField({ label: 'Endpoint URL'|t('agent-ready'), name: 'settings[mcpServerEndpoint]', value: settings.mcpServerEndpoint, placeholder: 'https://example.com/mcp' }) }}
+{{ forms.selectField({
+  label: 'Authentication'|t('agent-ready'),
+  name: 'settings[mcpServerAuth]',
+  value: settings.mcpServerAuth,
+  options: [
+    { label: 'None'|t('agent-ready'), value: 'none' },
+    { label: 'Bearer token'|t('agent-ready'), value: 'bearer' },
+    { label: 'OAuth 2.0'|t('agent-ready'), value: 'oauth2' }
+  ]
+}) }}
+
+<hr>
+
+<h3>{{ 'Agent Skills'|t('agent-ready') }}</h3>
+
+{{ forms.lightswitchField({
+  label: 'Serve /.well-known/agent-skills/'|t('agent-ready'),
+  name: 'settings[agentSkillsEnabled]',
+  on: settings.agentSkillsEnabled
+}) }}
+
+<table class="data fullwidth">
+  <thead><tr><th>{{ 'Handle'|t('agent-ready') }}</th><th>{{ 'Name'|t('agent-ready') }}</th><th>{{ 'Description'|t('agent-ready') }}</th><th>{{ 'Endpoint'|t('agent-ready') }}</th></tr></thead>
+  <tbody>
+    {% for i in 0..4 %}
+      {% set skill = settings.agentSkills[i] ?? { handle: '', name: '', description: '', endpoint: '' } %}
+      <tr>
+        <td><input type="text" name="settings[agentSkills][{{ i }}][handle]" value="{{ skill.handle }}" class="text" placeholder="search"></td>
+        <td><input type="text" name="settings[agentSkills][{{ i }}][name]" value="{{ skill.name }}" class="text"></td>
+        <td><input type="text" name="settings[agentSkills][{{ i }}][description]" value="{{ skill.description }}" class="text fullwidth"></td>
+        <td><input type="url" name="settings[agentSkills][{{ i }}][endpoint]" value="{{ skill.endpoint }}" class="text fullwidth"></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<hr>
+
+<h3>{{ 'OAuth discovery'|t('agent-ready') }}</h3>
+
+{{ forms.lightswitchField({
+  label: 'Serve OAuth discovery endpoints'|t('agent-ready'),
+  name: 'settings[oauthDiscoveryEnabled]',
+  on: settings.oauthDiscoveryEnabled
+}) }}
+
+{{ forms.textareaField({
+  label: 'Authorization server'|t('agent-ready'),
+  name: 'settings[oauthAuthorizationServer]',
+  value: settings.oauthAuthorizationServer,
+  rows: 3,
+  instructions: 'Either a URL (we will 302-redirect) or a JSON document (we will serve it).'|t('agent-ready')
+}) }}
+
+{{ forms.textareaField({
+  label: 'Protected resource'|t('agent-ready'),
+  name: 'settings[oauthProtectedResource]',
+  value: settings.oauthProtectedResource,
+  rows: 3,
+  instructions: 'Either a URL or a JSON document.'|t('agent-ready')
+}) }}
+
+<hr>
+
+<h3>auth.md</h3>
+
+{{ forms.lightswitchField({
+  label: 'Serve /auth.md'|t('agent-ready'),
+  name: 'settings[authMdEnabled]',
+  on: settings.authMdEnabled
+}) }}
+
+{{ forms.textareaField({
+  label: 'Markdown content'|t('agent-ready'),
+  name: 'settings[authMdContent]',
+  value: settings.authMdContent,
+  rows: 8,
+  placeholder: '# Authentication\n\nWe authenticate API requests using OAuth 2.0…'
+}) }}

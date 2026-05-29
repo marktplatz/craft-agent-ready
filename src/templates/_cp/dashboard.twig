@@ -1,0 +1,60 @@
+{% extends '_layouts/cp' %}
+{% set title = 'Agent Ready' %}
+{% set selectedSubnavItem = 'dashboard' %}
+
+{% set crumbs = [] %}
+
+{% block content %}
+{% set csrfName = craft.app.config.general.csrfTokenName %}
+{% set csrfValue = craft.app.request.getCsrfToken() %}
+<div class="ar-dashboard"
+     data-ar-dashboard
+     data-csrf-name="{{ csrfName }}"
+     data-csrf-token="{{ csrfValue }}"
+     data-recheck-url="{{ actionUrl('agent-ready/dashboard/recheck') }}"
+     data-toggle-url="{{ actionUrl('agent-ready/dashboard/toggle') }}">
+
+  <div class="ar-hero">
+    <div class="ar-ring" style="--score: {{ report.total_score }};">
+      <span class="ar-ring__value">{{ report.total_score }}</span>
+      <span class="ar-ring__suffix">/ 100</span>
+    </div>
+    <div>
+      <h2>{{ 'Agent Readiness'|t('agent-ready') }}</h2>
+      <p>{{ 'Estimated locally — for the authoritative result, run the public check on isitagentready.com.'|t('agent-ready') }}</p>
+      <p style="font-size:11px; color:#64748B; margin-top:4px;">{{ 'Last checked'|t('agent-ready') }} {{ report.last_checked|date('Y-m-d H:i') }}</p>
+    </div>
+    <div class="ar-hero__actions">
+      <button type="button" class="btn submit" data-ar-recheck>{{ 'Re-Check'|t('agent-ready') }}</button>
+      <a class="btn ar-verify" href="{{ externalCheckUrl }}" target="_blank" rel="noopener">{{ 'Verify on isitagentready.com'|t('agent-ready') }}</a>
+    </div>
+  </div>
+
+  <div class="ar-grid">
+    {% for key, dimension in report.dimensions %}
+      {% include 'agent-ready/_cp/_partials/dimension-card' with { key: key, dimension: dimension } only %}
+    {% endfor %}
+  </div>
+
+  {% if report.quick_wins is not empty %}
+  <div class="ar-wins">
+    <h3>{{ 'Quick Wins'|t('agent-ready') }}</h3>
+    <ol>
+      {% for win in report.quick_wins %}
+        <li>
+          <strong>{{ win.label }}</strong>
+          — {{ win.points }} {{ 'points'|t('agent-ready') }}
+          {% if win.status == 'misconfigured' %}
+            ({{ 'needs configuration'|t('agent-ready') }}) <a href="{{ cpUrl('agent-ready/settings/' ~ win.settings_tab) }}">{{ 'Configure'|t('agent-ready') }} →</a>
+          {% else %}
+            <label style="margin-left:8px;">
+              <input type="checkbox" data-ar-toggle="{{ win.feature }}"> {{ 'Enable'|t('agent-ready') }}
+            </label>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

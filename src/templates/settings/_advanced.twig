@@ -1,0 +1,25 @@
+{% import '_includes/forms.twig' as forms %}
+
+<h2>{{ 'Advanced'|t('agent-ready') }}</h2>
+
+{{ forms.lightswitchField({
+  label: 'Debug mode'|t('agent-ready'),
+  name: 'settings[debugMode]',
+  on: settings.debugMode,
+  instructions: 'Logs every served endpoint to Craft’s log so you can trace agent requests.'|t('agent-ready')
+}) }}
+
+{{ forms.textField({
+  label: 'Diagnostics cache TTL (seconds)'|t('agent-ready'),
+  name: 'settings[diagnosticsCacheTtl]',
+  value: settings.diagnosticsCacheTtl,
+  type: 'number',
+  instructions: 'How long the dashboard re-uses its last computed score.'|t('agent-ready')
+}) }}
+
+<hr>
+
+<h3>{{ 'Export / import'|t('agent-ready') }}</h3>
+<p>
+  {{ 'Settings are stored in your Craft project.yaml. To copy this configuration between environments, commit project.yaml to git as you would for any other Craft project config.'|t('agent-ready') }}
+</p>

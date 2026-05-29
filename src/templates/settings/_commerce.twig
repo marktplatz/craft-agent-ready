@@ -1,0 +1,34 @@
+{% import '_includes/forms.twig' as forms %}
+
+<h2>{{ 'Commerce'|t('agent-ready') }}</h2>
+<p>{{ 'Optional, agent-driven commerce protocols. These are not part of the Cloudflare score but are checked on isitagentready.com.'|t('agent-ready') }}</p>
+
+<div class="readable">
+  <p>
+    {{ 'These standards are still evolving. The toggles below advertise support so that crawlers see them; producing live transactions requires additional integration work outside this plugin.'|t('agent-ready') }}
+  </p>
+</div>
+
+{{ forms.lightswitchField({
+  label: 'x402 (HTTP 402 Payment Required)'|t('agent-ready'),
+  name: 'settings[x402Enabled]',
+  on: settings.x402Enabled
+}) }}
+
+{{ forms.lightswitchField({
+  label: 'ACP (Agentic Commerce Protocol)'|t('agent-ready'),
+  name: 'settings[acpEnabled]',
+  on: settings.acpEnabled
+}) }}
+
+{{ forms.lightswitchField({
+  label: 'UCP (Universal Commerce Protocol)'|t('agent-ready'),
+  name: 'settings[ucpEnabled]',
+  on: settings.ucpEnabled
+}) }}
+
+{{ forms.lightswitchField({
+  label: 'MPP (Merchant Payment Protocol)'|t('agent-ready'),
+  name: 'settings[mppEnabled]',
+  on: settings.mppEnabled
+}) }}

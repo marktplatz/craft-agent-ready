@@ -1,0 +1,137 @@
+{% import '_includes/forms.twig' as forms %}
+
+<h2>{{ 'Discoverability'|t('agent-ready') }}</h2>
+<p>{{ 'Help agents find your site and its key resources.'|t('agent-ready') }}</p>
+
+{{ forms.lightswitchField({
+  label: 'Serve /robots.txt'|t('agent-ready'),
+  name: 'settings[robotsEnabled]',
+  on: settings.robotsEnabled,
+  instructions: 'Replace any static robots.txt with a dynamic version that includes AI-bot rules.'|t('agent-ready')
+}) }}
+
+{{ forms.lightswitchField({
+  label: 'Inject Link response headers'|t('agent-ready'),
+  name: 'settings[linkHeadersEnabled]',
+  on: settings.linkHeadersEnabled,
+  instructions: 'Adds RFC 8288 Link headers pointing to /.well-known/* resources on every HTML page.'|t('agent-ready')
+}) }}
+
+{{ forms.lightswitchField({
+  label: 'Auto-detect sitemap'|t('agent-ready'),
+  name: 'settings[sitemapFallbackEnabled]',
+  on: settings.sitemapFallbackEnabled,
+  instructions: 'Detects SEOmatic, Sprout SEO, or SEO Generator and references their sitemap in robots.txt.'|t('agent-ready')
+}) }}
+
+{{ forms.textField({
+  label: 'Sitemap URL override'|t('agent-ready'),
+  name: 'settings[sitemapUrl]',
+  value: settings.sitemapUrl,
+  placeholder: 'https://example.com/sitemap.xml',
+  instructions: 'Leave blank to auto-detect. Set explicitly if you serve a sitemap from a non-standard path.'|t('agent-ready')
+}) }}
+
+<hr>
+
+<h3>{{ 'AI bot rules'|t('agent-ready') }}</h3>
+<p>{{ 'Per-bot allow/disallow in robots.txt. Defaults reflect Cloudflare’s recommended baseline. Add, remove, or reorder bots as new crawlers appear.'|t('agent-ready') }}</p>
+<p class="light">{{ 'The user-agent token as it appears in robots.txt (e.g. GPTBot, ClaudeBot, Google-Extended).'|t('agent-ready') }}</p>
+
+{# Always-present marker so the controller knows the bot list was submitted,
+   even when every row has been deleted. #}
+<input type="hidden" name="aiBotsSubmitted" value="1">
+
+<table class="data fullwidth" id="ar-bots">
+  <thead>
+    <tr>
+      <th scope="col">{{ 'User-agent'|t('agent-ready') }}</th>
+      <th scope="col" style="width:160px">{{ 'Rule'|t('agent-ready') }}</th>
+      <th scope="col" style="width:140px"></th>
+    </tr>
+  </thead>
+  <tbody data-ar-bots-body>
+    {% for bot, rule in settings.aiBots %}
+      <tr data-ar-bot-row>
+        <td><input type="text" class="text fullwidth" name="settings[aiBotsTable][{{ loop.index0 }}][bot]" value="{{ bot }}" autocomplete="off"></td>
+        <td>
+          <div class="select">
+            <select name="settings[aiBotsTable][{{ loop.index0 }}][rule]">
+              <option value="allow" {{ rule == 'allow' ? 'selected' }}>{{ 'Allow'|t('agent-ready') }}</option>
+              <option value="disallow" {{ rule == 'disallow' ? 'selected' }}>{{ 'Disallow'|t('agent-ready') }}</option>
+            </select>
+          </div>
+        </td>
+        <td class="nowrap">
+          <button type="button" class="btn small" data-ar-bot-up title="{{ 'Move up'|t('app') }}">↑</button>
+          <button type="button" class="btn small" data-ar-bot-down title="{{ 'Move down'|t('app') }}">↓</button>
+          <button type="button" class="btn small" data-ar-bot-del title="{{ 'Delete'|t('app') }}">✕</button>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div style="margin-top:10px;">
+  <button type="button" class="btn dashed add icon" data-ar-bot-add>{{ 'Add a bot'|t('agent-ready') }}</button>
+</div>
+
+{% js %}
+(function () {
+  var table = document.getElementById('ar-bots');
+  if (!table) return;
+  var body = table.querySelector('[data-ar-bots-body]');
+  var addBtn = document.querySelector('[data-ar-bot-add]');
+  if (!body || !addBtn) return;
+
+  var counter = body.querySelectorAll('[data-ar-bot-row]').length;
+  var L = {
+    allow: {{ 'Allow'|t('agent-ready')|json_encode|raw }},
+    disallow: {{ 'Disallow'|t('agent-ready')|json_encode|raw }},
+    up: {{ 'Move up'|t('app')|json_encode|raw }},
+    down: {{ 'Move down'|t('app')|json_encode|raw }},
+    del: {{ 'Delete'|t('app')|json_encode|raw }}
+  };
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+
+  function addRow(bot, rule) {
+    var i = counter++;
+    var tr = document.createElement('tr');
+    tr.setAttribute('data-ar-bot-row', '');
+    tr.innerHTML =
+      '<td><input type="text" class="text fullwidth" name="settings[aiBotsTable][' + i + '][bot]" value="' + esc(bot || '') + '" autocomplete="off"></td>' +
+      '<td><div class="select"><select name="settings[aiBotsTable][' + i + '][rule]">' +
+        '<option value="allow"' + (rule !== 'disallow' ? ' selected' : '') + '>' + esc(L.allow) + '</option>' +
+        '<option value="disallow"' + (rule === 'disallow' ? ' selected' : '') + '>' + esc(L.disallow) + '</option>' +
+      '</select></div></td>' +
+      '<td class="nowrap">' +
+        '<button type="button" class="btn small" data-ar-bot-up title="' + esc(L.up) + '">↑</button> ' +
+        '<button type="button" class="btn small" data-ar-bot-down title="' + esc(L.down) + '">↓</button> ' +
+        '<button type="button" class="btn small" data-ar-bot-del title="' + esc(L.del) + '">✕</button>' +
+      '</td>';
+    body.appendChild(tr);
+    return tr;
+  }
+
+  addBtn.addEventListener('click', function () {
+    var row = addRow('', 'allow');
+    var input = row.querySelector('input');
+    if (input) input.focus();
+  });
+
+  body.addEventListener('click', function (e) {
+    var row = e.target.closest('[data-ar-bot-row]');
+    if (!row) return;
+    if (e.target.closest('[data-ar-bot-del]')) {
+      row.parentNode.removeChild(row);
+    } else if (e.target.closest('[data-ar-bot-up]')) {
+      var prev = row.previousElementSibling;
+      if (prev) row.parentNode.insertBefore(row, prev);
+    } else if (e.target.closest('[data-ar-bot-down]')) {
+      var next = row.nextElementSibling;
+      if (next) row.parentNode.insertBefore(next, row);
+    }
+  });
+})();
+{% endjs %}

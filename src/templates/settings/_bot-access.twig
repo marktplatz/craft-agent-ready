@@ -1,0 +1,46 @@
+{% import '_includes/forms.twig' as forms %}
+
+<h2>{{ 'Bot Access Control'|t('agent-ready') }}</h2>
+<p>{{ 'Declare your AI usage preferences and authenticate trusted bots.'|t('agent-ready') }}</p>
+
+{{ forms.lightswitchField({
+  label: 'Emit Content-Signal directive in robots.txt'|t('agent-ready'),
+  name: 'settings[contentSignalEnabled]',
+  on: settings.contentSignalEnabled
+}) }}
+
+<table class="data fullwidth">
+  <thead><tr><th>{{ 'Signal'|t('agent-ready') }}</th><th>{{ 'Value'|t('agent-ready') }}</th></tr></thead>
+  <tbody>
+    {% for key in ['ai-train', 'search', 'ai-input'] %}
+      <tr>
+        <td><code>{{ key }}</code></td>
+        <td>
+          <select name="settings[contentSignal][{{ key }}]">
+            <option value="yes" {{ settings.contentSignal[key] == 'yes' ? 'selected' }}>yes</option>
+            <option value="no"  {{ settings.contentSignal[key] == 'no'  ? 'selected' }}>no</option>
+          </select>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<hr>
+
+<h3>{{ 'Web Bot Auth'|t('agent-ready') }}</h3>
+
+{{ forms.lightswitchField({
+  label: 'Publish JWKS at /.well-known/http-message-signatures-directory'|t('agent-ready'),
+  name: 'settings[webBotAuthEnabled]',
+  on: settings.webBotAuthEnabled
+}) }}
+
+{{ forms.textareaField({
+  label: 'JWKS JSON'|t('agent-ready'),
+  name: 'settings[webBotAuthJwks]',
+  value: settings.webBotAuthJwks,
+  rows: 8,
+  placeholder: '{ "keys": [ { "kty": "OKP", "crv": "Ed25519", "x": "..." } ] }',
+  instructions: 'Public key set used by clients to verify HTTP message signatures from bots originating from this site.'|t('agent-ready')
+}) }}

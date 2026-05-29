@@ -1,0 +1,9 @@
+/vendor
+/composer.lock
+.DS_Store
+.idea
+.vscode
+*.log
+
+# Claude Code local settings
+/.claude
