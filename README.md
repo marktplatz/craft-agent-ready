@@ -1,5 +1,9 @@
 # Agent Ready for Craft CMS
 
+<p align="center">
+  <img src="docs/banner.png" alt="Agent Ready for Craft CMS" width="520">
+</p>
+
 > Make your Craft site agent-ready for AI crawlers, MCP clients, and autonomous agents — and pass [Cloudflare's Agent Readiness Score](https://isitagentready.com) with a single plugin.
 
 Most websites today are invisible to AI agents. According to Cloudflare, only 4 % of sites declare AI usage preferences in `robots.txt`, and fewer than 15 sites worldwide ship an MCP Server Card. **Agent Ready** closes that gap for Craft sites in one install.
